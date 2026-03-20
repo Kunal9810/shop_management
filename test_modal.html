@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modal Test</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #1a1a1a;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+        
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            padding: 20px;
+        }
+        
+        .modal {
+            background: #1a1a1a;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 520px;
+            max-height: 85vh;
+            overflow: hidden;
+            box-shadow: 0 32px 64px -12px rgba(0, 0, 0, 0.9);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 28px 32px 20px 32px;
+            background: linear-gradient(135deg, #252525 0%, #1a1a1a 100%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        
+        .modal-header h3 {
+            margin: 0;
+            color: #ffffff;
+            font-size: 22px;
+            font-weight: 700;
+        }
+        
+        .modal-close {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #999;
+            cursor: pointer;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 20px;
+        }
+        
+        .modal-body {
+            padding: 32px;
+            background: #1a1a1a;
+        }
+        
+        .form-group {
+            margin-bottom: 24px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: #e8e8e8;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 16px 20px;
+            border: 2px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            color: #ffffff;
+            font-size: 15px;
+            box-sizing: border-box;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #32b8cb;
+        }
+        
+        .btn {
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            margin-right: 10px;
+        }
+        
+        .btn--primary {
+            background: linear-gradient(135deg, #32b8cb 0%, #2a9fb0 100%);
+            color: #ffffff;
+        }
+        
+        .btn--secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: #cccccc;
+        }
+        
+        #debugInfo {
+            background: #333;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <h1>Product Modal Test</h1>
+    <button onclick="openModal()" class="btn btn--primary">Open Add Product Modal</button>
+    
+    <div id="debugInfo">
+        <h3>Debug Information:</h3>
+        <div id="debugOutput">Click "Open Modal" to start test...</div>
+    </div>
+
+    <script>
+        function log(message) {
+            const debugOutput = document.getElementById('debugOutput');
+            debugOutput.innerHTML += '<br>' + new Date().toLocaleTimeString() + ': ' + message;
+            console.log(message);
+        }
+
+        function openModal() {
+            log('Opening modal...');
+            
+            const modalHtml = `
+                <div class="modal-overlay" id="productModal">
+                    <div class="modal">
+                        <div class="modal-header">
+                            <h3>Add New Product</h3>
+                            <button class="modal-close" onclick="closeModal()">×</button>
+                        </div>
+                        <div class="modal-body">
+                            <form id="productForm">
+                                <div class="form-group">
+                                    <label>Product ID:</label>
+                                    <input type="text" id="productId" value="PROD123456" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Name:</label>
+                                    <input type="text" id="productName" placeholder="Enter product name" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Category:</label>
+                                    <input type="text" id="productCategory" placeholder="Enter category" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Buying Price:</label>
+                                    <input type="number" id="productBuyingPrice" placeholder="0.00" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Selling Price:</label>
+                                    <input type="number" id="productSellingPrice" placeholder="0.00" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Quantity:</label>
+                                    <input type="number" id="productQuantity" placeholder="0" required>
+                                </div>
+                                <div class="form-actions">
+                                    <button type="button" class="btn btn--primary" onclick="testSaveProduct()">
+                                        Test Save Product
+                                    </button>
+                                    <button type="button" class="btn btn--secondary" onclick="closeModal()">
+                                        Cancel
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+            log('Modal HTML inserted into DOM');
+            
+            // Test element finding after a short delay
+            setTimeout(() => {
+                testElementFinding();
+            }, 100);
+        }
+
+        function testElementFinding() {
+            log('Testing element finding...');
+            
+            const nameElement = document.getElementById('productName');
+            const categoryElement = document.getElementById('productCategory');
+            const buyingPriceElement = document.getElementById('productBuyingPrice');
+            const sellingPriceElement = document.getElementById('productSellingPrice');
+            const quantityElement = document.getElementById('productQuantity');
+            const idElement = document.getElementById('productId');
+
+            log('Elements found: ' + JSON.stringify({
+                nameElement: !!nameElement,
+                categoryElement: !!categoryElement,
+                buyingPriceElement: !!buyingPriceElement,
+                sellingPriceElement: !!sellingPriceElement,
+                quantityElement: !!quantityElement,
+                idElement: !!idElement
+            }));
+
+            if (nameElement) {
+                log('Name element details: ' + JSON.stringify({
+                    id: nameElement.id,
+                    type: nameElement.type,
+                    value: nameElement.value,
+                    placeholder: nameElement.placeholder
+                }));
+            }
+        }
+
+        function testSaveProduct() {
+            log('=== TESTING SAVE PRODUCT ===');
+            
+            const nameElement = document.getElementById('productName');
+            const categoryElement = document.getElementById('productCategory');
+            const buyingPriceElement = document.getElementById('productBuyingPrice');
+            const sellingPriceElement = document.getElementById('productSellingPrice');
+            const quantityElement = document.getElementById('productQuantity');
+            const idElement = document.getElementById('productId');
+
+            log('Elements check: ' + JSON.stringify({
+                nameElement: !!nameElement,
+                categoryElement: !!categoryElement,
+                buyingPriceElement: !!buyingPriceElement,
+                sellingPriceElement: !!sellingPriceElement,
+                quantityElement: !!quantityElement,
+                idElement: !!idElement
+            }));
+
+            if (!nameElement || !categoryElement || !buyingPriceElement || !sellingPriceElement || !quantityElement) {
+                log('ERROR: Some form elements not found!');
+                return;
+            }
+
+            const formData = {
+                id: idElement ? idElement.value.trim() : '',
+                name: nameElement.value.trim(),
+                category: categoryElement.value.trim(),
+                cost_price: parseFloat(buyingPriceElement.value) || 0,
+                buying_price: parseFloat(buyingPriceElement.value) || 0,
+                selling_price: parseFloat(sellingPriceElement.value) || 0,
+                quantity: parseInt(quantityElement.value) || 0
+            };
+            
+            log('Form data collected: ' + JSON.stringify(formData));
+            
+            // Validate required fields
+            if (!formData.name) {
+                log('ERROR: Product name is required (value: "' + formData.name + '")');
+                alert('Product name is required');
+                return;
+            }
+            if (!formData.category) {
+                log('ERROR: Product category is required (value: "' + formData.category + '")');
+                alert('Product category is required');
+                return;
+            }
+            
+            log('SUCCESS: All validations passed!');
+            log('Would send to server: ' + JSON.stringify(formData));
+            alert('Test successful! Check debug info below.');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('productModal');
+            if (modal) {
+                modal.remove();
+                log('Modal closed and removed from DOM');
+            }
+        }
+    </script>
+</body>
+</html>
